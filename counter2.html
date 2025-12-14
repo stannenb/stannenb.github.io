@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Cambridge Broadband Meter</title>
+    
+    <script>
+        window.odometerOptions = {
+            format: '(,ddd)', // Enforce integers with commas, no decimals
+            duration: 900,     
+            theme: 'default'
+        };
+    </script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/themes/odometer-theme-default.min.css" />
+    
+    <style>
+        :root {
+            --primary-red: #e63946;
+            --dark-bg: #1d3557;
+            --text-light: #f1faee;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            opacity: 0.9;
+            margin-bottom: 40px;
+        }
+
+      .counter-container {
+            background: rgba(0,0,0,0.3);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #odometer {
+            font-size: 4rem; /* Responsive scaling handled below */
+            font-weight: 700;
+            color: var(--primary-red);
+        }
+
+      .currency-symbol {
+            vertical-align: top;
+            font-size: 2.5rem;
+            color: var(--primary-red);
+            margin-right: 5px;
+        }
+
+      .stat-label {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            color: #a8dadc;
+        }
+
+      .velocity-indicator {
+            margin-top: 50px;
+            font-size: 0.9rem;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+      .highlight {
+            color: #457b9d; /* Highlight color */
+            font-weight: bold;
+            background: #f1faee;
+            color: #1d3557;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 600px) {
+            #odometer { font-size: 2.5rem; }
+          .currency-symbol { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Cost of Broadband Monopoly in Cambridge, MA</h1>
+    </header>
+
+    <main class="counter-container">
+        <div>
+            <span class="currency-symbol">$</span>
+            <div id="odometer" class="odometer">0</div>
+        </div>
+        <div class="stat-label">
+            Paid to Comcast (Xfinity) by residents since Oct 1, 2014
+        </div>
+    </main>
+
+    <section class="velocity-indicator">
+        <p>
+            Based on an estimated <span class="highlight">40,000 households</span> paying an average of 
+            <span class="highlight">$85.00/month</span>.
+        </p>
+        <p>
+            Capital is leaving our community at a rate of 
+            <span class="highlight">$1.29 per second</span>.
+        </p>
+        <p style="font-size: 0.8rem; opacity: 0.7; margin-top: 20px;">
+            *Estimates derived from U.S. Census Data, Municipal Feasibility Studies (2023), and Comcast Financial Reports (Q3 2024).
+        </p>
+    </section>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/odometer.js/0.4.8/odometer.min.js"></script>
+    
+    <script>
+        // --- CONFIGURATION ---
+        const MONTHLY_REVENUE = 3400000; // $3.4 Million
+        const START_DATE = new Date('2014-10-01T00:00:00').getTime();
+        
+        // Milliseconds in an average month (30.437 days)
+        const MS_IN_MONTH = 30.437 * 24 * 60 * 60 * 1000;
+        const RATE_PER_MS = MONTHLY_REVENUE / MS_IN_MONTH;
+
+        // --- DOM ELEMENTS ---
+        const el = document.querySelector('#odometer');
+
+        // --- UPDATE LOOP ---
+        function updateCounter() {
+            const now = Date.now();
+            const elapsed = now - START_DATE;
+            const total = elapsed * RATE_PER_MS;
+            
+            // Round to nearest whole dollar before displaying
+            el.innerHTML = Math.round(total);
+        }
+
+        // Initialize immediately
+        updateCounter();
+
+        // Update every 1 second
+        setInterval(updateCounter, 1000);
+    </script>
+</body>
+</html>
